@@ -1,10 +1,17 @@
 # /council — Multi-Perspective Ideation for Claude Code
 
-A slash command that convenes a council of independent voices to explore
-a topic from multiple tradition-rooted perspectives. Each voice is a
-separate AI agent with its own worldview — they respond in parallel,
-don't share context within a turn, and evolve over time based on what
-they learn from sessions.
+A slash command for [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+that convenes a council of independent voices to explore a topic from
+multiple tradition-rooted perspectives.
+
+Each voice is a separate AI agent with its own worldview. They respond
+in parallel, don't share context within a turn, and — critically —
+**evolve over time**. After each session, voice files are reviewed and
+updated based on what happened: blind spots get corrected, framings get
+sharpened, lessons get recorded. The voice files are the council's
+long-term memory. AI models are stateless by nature; these markdown
+files give each voice a persistent, growing personality that carries
+across sessions.
 
 ## Voices
 
@@ -75,10 +82,16 @@ the council can reason about its contents but won't modify anything there.
 
 ### Session outputs
 
-Each session produces:
-- **Transcript** — full conversation saved to the project directory
-- **Voice evolution** — voice files are updated based on what the
-  council learned during the session
+Each session produces two deliverables:
+
+- **Transcript** — full conversation saved to the project directory,
+  complete enough for a future session to pick up where this one left
+- **Voice evolution** — voice files are reviewed and updated based on
+  what the council learned. This is the feedback loop: voices amend
+  their own descriptions when they discover a blind spot, record
+  lessons from user corrections, and sharpen their framing over time.
+  A council that has run 20 sessions sees differently from one that
+  just started
 
 ## Creating new voices
 
@@ -108,6 +121,17 @@ and how it speaks]
 - The council doesn't manufacture disagreement; voices may agree but
   arrive from different directions
 - Voice files are living documents that evolve across sessions
+
+## Cost
+
+The council is designed to be economical. Each voice agent runs on
+Sonnet (not Opus) with a compact prompt capped at ~800 words and
+returns 2-3 sentences. With 3-4 voices per turn, a typical turn costs
+roughly 4-5k input tokens and a few hundred output tokens per voice.
+The independence constraint — no shared context between voices — is
+what keeps it cheap: each agent has a small, self-contained context
+window. Only the Convener (the main conversation) accumulates the
+full session history.
 
 ## License
 
