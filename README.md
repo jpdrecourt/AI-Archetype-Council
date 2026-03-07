@@ -13,6 +13,26 @@ long-term memory. AI models are stateless by nature; these markdown
 files give each voice a persistent, growing personality that carries
 across sessions.
 
+## Two versions
+
+The repo includes two versions of the command. Install whichever fits
+your needs — or both (you'll get `/council` and `/council-lite`).
+
+| | `/council` | `/council-lite` |
+|---|---|---|
+| **Voice agents** | Persistent — launched once, resumed via agent ID across turns | Stateless — re-launched each turn with full conversation history |
+| **Voice continuity** | Each voice remembers its own reasoning chain | Each voice gets a summary of prior turns |
+| **Cross-voice engagement** | Explicit instructions for challenging, building on, and naming convergence between voices | Voices can react to previous turns but with lighter guidance |
+| **Reaction rounds** | Optional intra-turn reaction rounds for sharpening disagreement or testing convergence | None |
+| **Facilitation** | Convener can provoke voices that circle; periodic synthesis of what's emerged | Periodic synthesis only |
+| **Token cost** | Higher — persistent agents accumulate context | Lower — each turn is self-contained |
+| **Complexity** | More moving parts (agent ID tracking, resume prompts) | Simpler flow, easier to follow |
+
+**Start with `/council-lite`** if you want something lightweight, or if
+you're running shorter sessions (2-3 turns). **Use `/council`** when you
+want deeper multi-turn deliberation where voices genuinely build on each
+other's reasoning.
+
 ## Voices
 
 | Voice | Tradition | Core question |
@@ -40,7 +60,8 @@ Copy the two directories into your project's `.claude/` folder:
 your-project/
 └── .claude/
     ├── commands/
-    │   └── council.md          ← from commands/
+    │   └── council.md          ← pick one (or both)
+    │   └── council-lite.md
     └── skills/
         └── council/            ← from skills/council/
             ├── SKILL.md
@@ -115,23 +136,29 @@ and how it speaks]
 ## How it works
 
 - The Convener is the main persona — it manages the session flow
-- Each voice runs as an independent Task agent (Claude Sonnet) with
-  no shared context between voices within a turn
+- Each voice runs as an independent agent with no shared context
+  between voices within a turn
 - Voices get 2-3 sentences per turn — dense, not padded
-- The council doesn't manufacture disagreement; voices may agree but
-  arrive from different directions
+- The council doesn't manufacture disagreement or consensus; voices
+  may agree but arrive from different directions, and they name
+  weaknesses when they see them
 - Voice files are living documents that evolve across sessions
 
 ## Cost
 
 The council is designed to be economical. Each voice agent runs on
-Sonnet (not Opus) with a compact prompt capped at ~800 words and
-returns 2-3 sentences. With 3-4 voices per turn, a typical turn costs
-roughly 4-5k input tokens and a few hundred output tokens per voice.
-The independence constraint — no shared context between voices — is
-what keeps it cheap: each agent has a small, self-contained context
-window. Only the Convener (the main conversation) accumulates the
-full session history.
+Sonnet (not Opus) with a compact prompt and returns 2-3 sentences.
+With 3-4 voices per turn, a typical turn costs roughly 4-5k input
+tokens and a few hundred output tokens per voice. The independence
+constraint — no shared context between voices — is what keeps it
+cheap: each agent has a small, self-contained context window. Only
+the Convener (the main conversation) accumulates the full session
+history.
+
+The persistent version (`/council`) uses more tokens over long sessions
+because each voice's agent accumulates its own reasoning history. The
+lite version (`/council-lite`) stays flatter since voices are stateless,
+but pays a per-turn cost to re-send conversation history.
 
 ## License
 

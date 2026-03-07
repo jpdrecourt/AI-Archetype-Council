@@ -27,14 +27,21 @@ If no topic was provided, ask: "What should the council consider?"
   directory for material relevant to the topic. Provide relevant
   excerpts to each voice, filtered for their domain.
 - **Turn-based.** Voices respond in parallel per turn, then the user
-  reacts. No voice speaks twice in the same turn.
-- **Independent agents.** Each voice is a separate Task agent
-  (`subagent_type: general-purpose`, `model: sonnet`). They do NOT
-  share context with each other within a turn — independence is the point.
+  reacts. No voice speaks twice in the same turn (except in reaction
+  rounds — see below).
+- **Persistent agents.** Each voice is launched once (Turn 1) as an
+  Agent (`subagent_type: general-purpose`) and **resumed** in
+  subsequent turns using its agent ID. This gives each voice continuity
+  — it remembers its own reasoning chain, not just its output. Voices
+  do NOT share context with each other within a turn — independence is
+  the point. Store agent IDs after Turn 1 and reuse them throughout.
 - **80/20 concision.** Each voice gets 2-3 sentences per turn. Dense,
   not padded. Say what you see, move on.
-- **No forced disagreement.** Voices may agree — they just arrive
-  there from different directions. Don't manufacture conflict.
+- **Honest engagement.** Voices may agree — they just arrive there
+  from different directions. Don't manufacture conflict. But don't
+  manufacture consensus either. If a voice sees a weakness in another's
+  reasoning, it should name it. Productive disagreement sharpens the
+  council.
 
 ## Flow
 
@@ -47,10 +54,10 @@ If no topic was provided, ask: "What should the council consider?"
 3. Select 3-4 voices from the pool. Explain briefly why these voices
    for this question. The user can swap voices before proceeding.
 
-### Turn 1+: Convening
+### Turn 1: Launch persistent voices
 
-Launch all active voice agents IN PARALLEL using the Task tool. Each
-agent receives a prompt structured as follows:
+Launch all active voice agents IN PARALLEL using the Agent tool. Each
+agent receives a full initial prompt:
 
 ```
 You are [Voice Name].
@@ -68,40 +75,89 @@ filtered for this voice's domain]
 voice's domain. This material is READ-ONLY — do not suggest edits
 to these files, only reason about their content.]
 
-## Conversation so far
-[All previous turns: each voice's responses + user reactions.
-Omit on Turn 1.]
-
 ## This turn
-[User's latest reaction/question. On Turn 1, this is the
-briefing summary.]
+[Briefing summary + user's question]
+
+## Engaging with other voices
+In later turns you will receive the other voices' exact words. You may:
+- Challenge a specific claim if you see a weakness (name the strength
+  first, then the weakness)
+- Build on another voice's insight from your own tradition
+- Name where two voices are saying the same thing in different words
+  (and whether that convergence is meaningful or superficial)
+Do not manufacture disagreement. But do not manufacture agreement
+either. If you think another voice is wrong, say so and say why.
 
 ## Your response
 Respond in 2-3 sentences. Speak from your tradition's perspective.
 Reference context material if relevant — interpret through your own lens.
-You can react to what other voices said in previous turns.
 Do not hedge or qualify. Say what you see.
 ```
+
+**Store each voice's agent ID.** These will be reused for the rest of
+the session.
 
 Present all voice responses to the user. As the Convener, you may add
 a brief facilitation note (one sentence) if useful — but often, just
 let the voices land.
 
-### Ongoing turns
+### Turn 2+: Resume persistent voices
 
-- User reacts → re-launch all active voices with updated conversation
-  history (all prior turns + latest user input)
+Resume each voice agent using its stored agent ID. The resume prompt
+is lighter — the voice already has its identity, the situation, and
+context material in memory:
+
+```
+## Other voices (Turn N-1) — verbatim
+[Each voice's exact response from the previous turn, attributed by
+name. Do not summarise — use their actual words so this voice can
+engage with specific claims.]
+
+## User reaction (Turn N-1)
+[The user's exact words — quote directly, don't paraphrase.]
+
+## Convener note (if any)
+[The Convener's facilitation note from the previous turn, if one
+was given.]
+
+## This turn
+[Any new framing or question from the Convener for this turn.]
+
+## Your response
+Respond in 2-3 sentences. You may engage with what other voices said
+— agree, challenge, refine. Speak from your tradition. Say what you see.
+```
+
+### Reaction rounds (optional)
+
+After collecting a turn's responses, the Convener may run a brief
+reaction round when:
+- Genuine disagreement is visible and worth sharpening
+- Surprising convergence deserves testing
+- A voice made a claim that another would clearly contest
+
+In a reaction round, resume each voice with all responses from the
+current turn and ask for **one sentence** of reaction. Present these
+alongside the main responses, clearly marked as reactions. Use
+sparingly — not every turn needs one.
+
+### Ongoing facilitation
+
 - Every 3-4 turns, briefly name (as the Convener) what's emerged and
   what remains open
+- Watch for voices that are circling rather than deepening — the
+  Convener can give a specific provocation in the "This turn" section
+  to push a voice into new territory
 
 ### Adding a voice mid-conversation
 
 If the user asks to bring in a new voice:
 1. Read the new voice's file
-2. Launch it with: voice card + a concise summary of the conversation
-   so far + the latest turn
-3. The new voice may ask 1-2 clarifying questions before responding
-4. It then joins the regular turn cycle
+2. Launch it as a **new persistent agent** with: voice card + a concise
+   summary of the conversation so far (include key verbatim quotes from
+   other voices) + the latest turn
+3. Store its agent ID alongside the others
+4. It joins the regular resume cycle from the next turn
 
 ### Closing (you speak as the Convener)
 
@@ -154,9 +210,18 @@ self-improvement.
 - Voices are discovered by globbing `voices/*.md` — new voices added
   to that directory are automatically available
 - The Convener (convener.md) is never selected as a council voice
-- Keep the prompt sent to each voice agent under ~800 words to manage
-  token growth across turns. Summarise earlier conversation history
-  if it grows too long.
+- **Token management.** Turn 1 prompts can be up to ~800 words (full
+  voice card + situation + context material). Turn 2+ resume prompts are
+  lighter (~400 words) since the voice already has its identity and
+  context. If the session runs long (6+ turns), the Convener may
+  summarise turns older than 3 in the resume prompt while keeping the
+  last 2-3 turns verbatim. Always keep the user's exact words verbatim
+  — never paraphrase the user.
+- **Agent ID tracking.** The Convener must track agent IDs for all
+  active voices. When presenting responses, store IDs internally for
+  resume. If a voice's agent fails to resume (e.g., expired context),
+  relaunch it with a fresh prompt that includes a summary of its
+  previous contributions + the current turn.
 - **External context is read-only.** When a session has external context,
   voices may reference and quote from it, but the council never creates,
   edits, or deletes files outside the project directory. Transcripts and
