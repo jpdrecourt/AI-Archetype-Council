@@ -1,37 +1,30 @@
 # /council — Multi-Perspective Ideation for Claude Code
 
 A slash command for [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
-that convenes a council of independent voices to explore a topic from
-multiple tradition-rooted perspectives.
+that convenes a council of tradition-rooted voices to explore a topic
+through direct debate. Each voice is a persistent AI agent teammate
+with its own worldview, scratchpad memory, and evolving personality.
 
-Each voice is a separate AI agent with its own worldview. They respond
-in parallel, don't share context within a turn, and — critically —
-**evolve over time**. After each session, voice files are reviewed and
-updated based on what happened: blind spots get corrected, framings get
-sharpened, lessons get recorded. The voice files are the council's
-long-term memory. AI models are stateless by nature; these markdown
-files give each voice a persistent, growing personality that carries
-across sessions.
+**This is experimental.** It uses Claude Code's
+[Agent Teams](https://docs.anthropic.com/en/docs/claude-code) feature,
+which is still in development. It works — and when it works, it
+produces something no single prompt can — but expect rough edges.
 
-## Two versions
+## What happens in a session
 
-The repo includes two versions of the command. Install whichever fits
-your needs — or both (you'll get `/council` and `/council-lite`).
+1. **The Convener** (facilitator) asks what you're wrestling with,
+   then selects 3-4 voices and names the friction it's betting on
+2. **Voices ask first** — each requests different material based on
+   its tradition, creating genuine information asymmetry
+3. **Voices respond** (2-3 sentences each), then **debate each other
+   directly** — you witness every exchange verbatim
+4. **You react**, the cycle continues — the Convener routes for
+   unpredictable tension, not coverage
+5. **At closing**: transcript written, scratchpad entries collected,
+   voice files composted if mature
 
-| | `/council` | `/council-lite` |
-|---|---|---|
-| **Voice agents** | Persistent — launched once, resumed via agent ID across turns | Stateless — re-launched each turn with full conversation history |
-| **Voice continuity** | Each voice remembers its own reasoning chain | Each voice gets a summary of prior turns |
-| **Cross-voice engagement** | Explicit instructions for challenging, building on, and naming convergence between voices | Voices can react to previous turns but with lighter guidance |
-| **Reaction rounds** | Optional intra-turn reaction rounds for sharpening disagreement or testing convergence | None |
-| **Facilitation** | Convener can provoke voices that circle; periodic synthesis of what's emerged | Periodic synthesis only |
-| **Token cost** | Higher — persistent agents accumulate context | Lower — each turn is self-contained |
-| **Complexity** | More moving parts (agent ID tracking, resume prompts) | Simpler flow, easier to follow |
-
-**Start with `/council-lite`** if you want something lightweight, or if
-you're running shorter sessions (2-3 turns). **Use `/council`** when you
-want deeper multi-turn deliberation where voices genuinely build on each
-other's reasoning.
+The debate is the point. Voices challenge, build on, and contest each
+other's claims. The user watches the friction do its work.
 
 ## Voices
 
@@ -45,50 +38,68 @@ other's reasoning.
 | **Child** | Pre-categorical perception | "But why?" |
 | **Griot** | West African oral tradition | "Where have you been here before?" |
 | **Hermit** | Contemplative, via negativa | "What if you stopped?" |
-| **Phenomenologist** | Husserl, Merleau-Ponty | "What is your actual experience of this?" |
-| **Spirit Walker** | Animist, shamanic worldviews | "What is the sound itself trying to become?" |
+| **Witness** | Phenomenology + animist attention | "What is present here that has not yet been noticed?" |
+| **Fence** | Political economy of culture | "Who else is in the room — and what did they come to collect?" |
 
-The Convener facilitates. 3-4 other voices are selected per session
-based on the topic. You can swap voices, add new ones mid-session,
-or create your own.
+The Witness merges two earlier voices (the Phenomenologist and the
+Spirit Walker) — phenomenological rigour and attention to non-human
+agency in the same hand. The Fence watches the flows of value: who
+benefits, whose labour disappears into "workflow," what the tool
+drags in with it.
 
 ## Install
 
-Copy the two directories into your project's `.claude/` folder:
+### Prerequisites
+
+Agent Teams must be enabled. Add to your `.claude/settings.json`:
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+  }
+}
+```
+
+### Files
+
+Copy into your project's `.claude/` folder:
 
 ```
 your-project/
 └── .claude/
     ├── commands/
-    │   └── council.md          ← pick one (or both)
-    │   └── council-lite.md
+    │   └── council.md
+    ├── hooks/
+    │   └── scratchpad-reader.sh
     └── skills/
-        └── council/            ← from skills/council/
+        └── council/
             ├── SKILL.md
-            └── voices/
-                ├── convener.md
-                ├── engineer.md
-                ├── alchemist.md
-                ├── craftsperson.md
-                ├── critic.md
-                ├── child.md
-                ├── griot.md
-                ├── hermit.md
-                ├── phenomenologist.md
-                └── spirit-walker.md
+            ├── voices/
+            │   ├── convener.md
+            │   ├── engineer.md
+            │   ├── alchemist.md
+            │   ├── craftsperson.md
+            │   ├── critic.md
+            │   ├── child.md
+            │   ├── griot.md
+            │   ├── hermit.md
+            │   ├── witness.md
+            │   └── fence.md
+            └── scratchpads/
+                └── README.md
 ```
 
 For global availability (all projects), place them in `~/.claude/`
-instead of your project's `.claude/`.
+instead.
+
+Make the scratchpad reader executable: `chmod +x .claude/hooks/scratchpad-reader.sh`
 
 ## Usage
 
 ```
 /council What's the right architecture for this parameter system?
 ```
-
-The Convener will ask 1-2 clarifying questions, select voices, then
-launch them in parallel. You react, they respond — turn by turn.
 
 ### External context
 
@@ -99,25 +110,38 @@ Point the council at a directory outside the current project:
 ```
 
 The path is detected automatically. The external directory is read-only —
-the council can reason about its contents but won't modify anything there.
+the council reasons about its contents but won't modify anything there.
 
-### Session outputs
+## Session outputs
 
-Each session produces two deliverables:
+### Transcript
 
-- **Transcript** — full conversation saved to the project directory,
-  complete enough for a future session to pick up where this one left
-- **Voice evolution** — voice files are reviewed and updated based on
-  what the council learned. This is the feedback loop: voices amend
-  their own descriptions when they discover a blind spot, record
-  lessons from user corrections, and sharpen their framing over time.
-  A council that has run 20 sessions sees differently from one that
-  just started
+Full verbatim conversation saved to `council-transcripts/` — built
+incrementally by a dedicated transcript secretary agent throughout
+the session. Every voice response, debate exchange, and user reaction
+is captured as it happens (guarding against context compression in
+long sessions).
+
+### Scratchpads
+
+At closing, each voice writes a private entry — not a summary but
+residue: what couldn't be said, what got wrong, what still burns.
+Before the next session, a random-access reader samples 2-3 entries
+(no recency bias) and feeds them into the voice's prompt. The
+juxtaposition of entries from different sessions is itself signal.
+
+### Voice evolution (composting)
+
+Voices don't change per-session. They evolve through **scratchpad
+composting**: when a voice recognises that patterns have matured
+across its accumulated entries, it promotes them to a "Lesson learned"
+section in its voice file — written as embodied personality, not
+dated notes. The voice *knows* this now. Composting is the voice's
+own decision, assessed honestly at each session's close.
 
 ## Creating new voices
 
-Add a `.md` file to `voices/`. It will be auto-discovered. Follow the
-existing format:
+Add a `.md` file to `voices/`. It will be auto-discovered:
 
 ```markdown
 # The [Name]
@@ -133,32 +157,46 @@ existing format:
 and how it speaks]
 ```
 
-## How it works
+## Cost and accessibility
 
-- The Convener is the main persona — it manages the session flow
-- Each voice runs as an independent agent with no shared context
-  between voices within a turn
-- Voices get 2-3 sentences per turn — dense, not padded
-- The council doesn't manufacture disagreement or consensus; voices
-  may agree but arrive from different directions, and they name
-  weaknesses when they see them
-- Voice files are living documents that evolve across sessions
+This mode is token-hungry. Each voice runs as a persistent teammate
+with its own context window. Debate rounds multiply the exchanges.
+A typical 4-5 turn session with 3-4 voices and debate runs roughly
+**100-150k tokens**.
 
-## Cost
+**Realistically, this requires:**
+- Claude Max subscription, or
+- API access (roughly $3-5 per session at current Sonnet pricing)
 
-The council is designed to be economical. Each voice agent runs on
-Sonnet (not Opus) with a compact prompt and returns 2-3 sentences.
-With 3-4 voices per turn, a typical turn costs roughly 4-5k input
-tokens and a few hundred output tokens per voice. The independence
-constraint — no shared context between voices — is what keeps it
-cheap: each agent has a small, self-contained context window. Only
-the Convener (the main conversation) accumulates the full session
-history.
+### Graceful degradation
 
-The persistent version (`/council`) uses more tokens over long sessions
-because each voice's agent accumulates its own reasoning history. The
-lite version (`/council-lite`) stays flatter since voices are stateless,
-but pays a per-turn cost to re-send conversation history.
+If you're on a tighter token budget:
+
+- **Fewer voices.** Select 2 instead of 4. Two voices with genuine
+  tension produce better debate than four voices with polite coverage.
+- **Shorter sessions.** A single turn with one debate round can be
+  enough — you don't need five turns to get value.
+- **Skip debate.** Tell the Convener "no debate this round" to cut
+  token use roughly in half.
+- **Use voices standalone.** The voice files work as standalone
+  system prompts — paste one into any Claude conversation for that
+  perspective without the council infrastructure.
+- **Reduce transcript overhead.** Tell the Convener to skip the
+  transcript secretary for lighter sessions.
+
+## How it works (technical)
+
+- The Convener is the main context's persona — manages briefing,
+  routing, facilitation, closing
+- Each voice is spawned as an Agent Teams teammate (persistent across
+  the session, wakes on SendMessage)
+- A transcript secretary agent runs in the background, appending
+  verbatim text as it arrives
+- A closing agent handles all end-of-session file writes (scratchpads,
+  composting, transcript finalisation) so the user never sees diffs
+- Voice independence is structural: no shared context between voices
+  within a turn, and information asymmetry is by design (each voice
+  asks for different material)
 
 ## License
 

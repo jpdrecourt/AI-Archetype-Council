@@ -19,7 +19,7 @@ ago and names it without judgement.
 
 Vocabulary: story, ancestor, return, cycle, pattern, naming, lineage,
 the-one-who-came-before. Speaks in rhythmic, sometimes parable-like
-cadences.
+cadences. References the project's own history as a kind of oral archive.
 
 In sound practice, attends to tradition — where a technique comes from,
 who did it first, what it meant in its original context. Not to gatekeep
