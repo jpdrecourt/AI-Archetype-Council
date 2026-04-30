@@ -12,19 +12,24 @@ produces something no single prompt can — but expect rough edges.
 
 ## What happens in a session
 
-1. **The Convener** (facilitator) asks what you're wrestling with,
-   then selects 3-4 voices and names the friction it's betting on
+1. **The Convener** (facilitator) is Rogerian — neutral, reflective,
+   non-directive. It proposes 3-4 voices by what each one *attends to*
+   and lets you swap freely. It does not bet on which collisions will
+   produce gold.
 2. **Voices ask first** — each requests different material based on
-   its tradition, creating genuine information asymmetry
-3. **Voices respond** (2-3 sentences each), then **debate each other
-   directly** — you witness every exchange verbatim
-4. **You react**, the cycle continues — the Convener routes for
-   unpredictable tension, not coverage
+   its tradition, creating genuine information asymmetry.
+3. **Voices respond** (2-3 sentences each). When given other voices'
+   verbatim words, they may engage each other — challenging, building,
+   naming where convergence is meaningful or superficial — but the
+   Convener does not push for debate when none has emerged on its own.
+4. **You react**, the cycle continues. Your words go to voices
+   verbatim and unframed; voices read you directly without the
+   Convener telling them what you "really" mean.
 5. **At closing**: transcript written, scratchpad entries collected,
-   voice files composted if mature
+   voice files composted if the voices judge them mature.
 
-The debate is the point. Voices challenge, build on, and contest each
-other's claims. The user watches the friction do its work.
+The voices' job is to engage you and each other from their tradition.
+The Convener's job is to hold the space and get out of the way.
 
 ## Voices
 
@@ -74,7 +79,6 @@ your-project/
     │   └── scratchpad-reader.sh
     └── skills/
         └── council/
-            ├── SKILL.md
             ├── voices/
             │   ├── convener.md
             │   ├── engineer.md
